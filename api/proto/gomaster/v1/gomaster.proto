@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package gomaster.v1;
+
+option go_package = "github.com/greyskp/gomaster/gen/gomaster/v1;gomasterv1";
+
+import "google/protobuf/timestamp.proto";
+
+service Gomaster {
+  rpc IngestShot (ShotEvent) returns (IngestAck) {}
+  rpc GetMatchStats (MatchRequest) returns (MatchState) {}
+}
+
+message ShotEvent {
+  string event_id = 1;
+  string match_id = 2;
+  google.protobuf.Timestamp occurred_at = 3;
+  bool is_in = 4;
+  bool is_serve = 5;
+  Side side = 6;
+  double speed = 7;
+  bool second_bounce_detected = 8;
+}
+
+enum Side {
+    SIDE_UNSPECIFIED = 0;
+    SIDE_A = 1;
+    SIDE_B = 2;
+}
+
+message IngestAck {
+  bool accepted = 1;
+  string message = 2;
+}
+
+message MatchRequest {
+  string match_id = 1;
+}
+
+message Score {
+    uint64 set_a = 1;
+    uint64 set_b = 2;
+    uint64 game_a = 3;
+    uint64 game_b = 4;
+    uint64 point_a = 5;
+    uint64 point_b = 6;
+}
+
+message PlayerStats {
+    uint64 aces = 1;
+    uint64 double_faults = 2;
+    uint64 winners = 3;
+    uint64 errors = 4;
+    Side side = 5;
+
+    double fastest_serve = 6;
+    uint64 first_serves_in = 7;
+    uint64 total_first_serves = 8;
+
+    uint64 break_points_converted = 9;
+    uint64 total_break_points = 10;
+}
+
+message MatchState {
+  string id = 1;
+  Score score = 2;
+
+  PlayerStats player_a = 3;
+  PlayerStats player_b = 4;
+
+  google.protobuf.Timestamp updated_at = 5;
+  bool finished = 6;
+  Side winner = 7;
+
+  repeated SetResult completed_sets = 8;
+  bool is_tie_break = 9;
+  Side current_server = 10;
+}
+
+message SetResult {
+  uint64 games_a = 1;
+  uint64 games_b = 2;
+}
